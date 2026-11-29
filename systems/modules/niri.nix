@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
   # Provided by sodiboo/niri-flake (nixosModules.niri, imported in flake.nix).
   # Start from a TTY with `niri-session`.
@@ -10,6 +10,14 @@
   nix.settings = {
     substituters = [ "https://niri.cachix.org" ];
     trusted-public-keys = [ "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964=" ];
+  };
+
+  services.greetd = {
+    enable = true;
+    settings.default_session = {
+      command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --remember-session --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+      user = "greeter";
+    };
   };
 
   # hyprlock authenticates through this PAM service. Without it the lockscreen can't verify the password.
@@ -30,7 +38,6 @@
     brightnessctl
     playerctl
     wireplumber # wpctl
-    polkit_gnome
     nordzy-cursor-theme
     pavucontrol
 

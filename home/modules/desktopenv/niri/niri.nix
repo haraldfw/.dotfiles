@@ -243,9 +243,15 @@ in
           "${config.xdg.configHome}/waybar/niri.css"
         ];
       }
+      {
+        argv = [
+          "${pkgs.swaybg}/bin/swaybg"
+          "-c"
+          "#101010"
+        ];
+      }
       { argv = [ "${pkgs.dunst}/bin/dunst" ]; }
       { argv = [ "${workspaceLayout}/bin/niri-workspace-layout" ]; }
-      { argv = [ "${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1" ]; }
       {
         argv = [
           "${pkgs.swayidle}/bin/swayidle"
@@ -360,6 +366,15 @@ in
           "wpctl"
           "set-mute"
           "@DEFAULT_AUDIO_SINK@"
+          "toggle"
+        ];
+        allow-when-locked = true;
+      };
+      "XF86AudioMicMute" = {
+        action = spawn [
+          "wpctl"
+          "set-mute"
+          "@DEFAULT_AUDIO_SOURCE@"
           "toggle"
         ];
         allow-when-locked = true;
