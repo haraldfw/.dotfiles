@@ -175,6 +175,8 @@ in
   programs.niri.settings = {
     prefer-no-csd = true;
 
+    animations.workspace-switch.enable = false;
+
     workspaces = namedWorkspaces;
 
     screenshot-path = "~/pictures/screenshots/%Y-%m-%d %H-%M-%S.png";
