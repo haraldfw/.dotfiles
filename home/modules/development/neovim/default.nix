@@ -35,7 +35,7 @@
       ]
       # also add the following if the hostPlatform is linux
       ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-        wl-clipboard # for Wayland/Hyprland — swap for `xclip` if you're on X11 instead
+        wl-clipboard # for Wayland — swap for `xclip` if you're on X11 instead
       ];
 
     plugins = with pkgs.vimPlugins; [

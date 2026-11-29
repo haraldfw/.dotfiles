@@ -178,7 +178,7 @@ in
       focus-follows-mouse.enable = true;
     };
 
-    # Mirrors the monitors in hyprland.nix. Keys are output names/descriptions.
+    # Keys are output names/descriptions.
     outputs = {
       # niri matches the full "<make> <model> <serial>" as printed by `niri msg outputs`
       # (note the make is "PNP(AOC)", not "AOC"), or the connector name. A name that doesn't
