@@ -257,7 +257,7 @@ in
           "brightnessctl -r"
           "timeout"
           "300"
-          lock
+          "(${lock}) &"
           "timeout"
           "330"
           "niri msg action power-off-monitors"

@@ -50,8 +50,6 @@
 
   hardware.nvidia = {
     modesetting.enable = true;
-    # Required for suspend/resume: installs nvidia-suspend/resume services and
-    # preserves VRAM allocations. Without it the GPU comes back broken after S3.
     powerManagement.enable = true;
     powerManagement.finegrained = false;
     open = true;
