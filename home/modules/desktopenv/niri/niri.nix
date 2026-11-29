@@ -306,6 +306,7 @@ in
       };
       "Mod+S".action.toggle-window-floating = [ ];
       "Mod+F".action.fullscreen-window = [ ];
+      "Mod+M".action.maximize-column = [ ];
       "Mod+R".action.switch-preset-column-width = [ ];
       "Mod+Minus".action.set-column-width = "-10%";
       "Mod+Equal".action.set-column-width = "+10%";
@@ -329,11 +330,11 @@ in
       "Mod+Shift+Right".action.move-column-right = [ ];
 
       "Mod+WheelScrollDown" = {
-        action.focus-workspace-down = [ ];
+        action.focus-column-right = [ ];
         cooldown-ms = 150;
       };
       "Mod+WheelScrollUp" = {
-        action.focus-workspace-up = [ ];
+        action.focus-column-left = [ ];
         cooldown-ms = 150;
       };
 
