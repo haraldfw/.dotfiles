@@ -180,11 +180,14 @@ in
 
     # Mirrors the monitors in hyprland.nix. Keys are output names/descriptions.
     outputs = {
-      "AOC CU34G4ZCA" = {
+      # niri matches the full "<make> <model> <serial>" as printed by `niri msg outputs`
+      # (note the make is "PNP(AOC)", not "AOC"), or the connector name. A name that doesn't
+      # match is ignored and the monitor falls back to its preferred 60Hz mode.
+      "PNP(AOC) CU34G4ZCA ZS3S7HA000052" = {
         mode = {
           width = 3440;
           height = 1440;
-          refresh = 239.991;
+          refresh = 240.001;
         };
         focus-at-startup = true;
       };
