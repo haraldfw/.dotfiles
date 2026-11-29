@@ -52,6 +52,30 @@ let
     "P27h-20"
   ];
 
+  # Cycles focus through every window on the focused workspace: tiled windows left to right,
+  # then floating ones, wrapping around. niri's own focus actions keep the two layers separate.
+  cycleWindows = pkgs.writeShellApplication {
+    name = "niri-cycle-windows";
+    runtimeInputs = [
+      pkgs.niri
+      pkgs.jq
+    ];
+    text = ''
+      step=''${1:-1}
+      ws=$(niri msg --json workspaces | jq '.[] | select(.is_focused) | .id')
+      target=$(niri msg --json windows | jq --argjson ws "$ws" --argjson step "$step" '
+        [.[] | select(.workspace_id == $ws)]
+        | (map(select(.is_floating | not)) | sort_by(.layout.pos_in_scrolling_layout))
+          + (map(select(.is_floating)) | sort_by(.id)) as $all
+        | ($all | length) as $n
+        | if $n == 0 then empty else
+            ($all | map(.is_focused) | index(true)) as $i
+            | $all[if $i == null then 0 else ($i + $step + $n) % $n end].id
+          end')
+      [ -n "$target" ] && niri msg action focus-window --id "$target"
+    '';
+  };
+
   # Lays monitors out left to right in `monitorOrder` (positions are derived from each monitor's
   # logical width, so nothing hardcodes coordinates), then places workspaces by that order:
   # 1-2 -> leftmost, 3-4 -> next, 5-10 -> next; with fewer monitors the missing slots bubble left
@@ -315,8 +339,20 @@ in
       "Mod+Right".action.focus-column-right = [ ];
       "Mod+Up".action.focus-window-up = [ ];
       "Mod+Down".action.focus-window-down = [ ];
-      "Mod+Tab".action.focus-column-right-or-first = [ ];
-      "Mod+Shift+Tab".action.focus-column-left-or-last = [ ];
+      "Mod+Tab" = {
+        action = spawn [
+          "${cycleWindows}/bin/niri-cycle-windows"
+          "1"
+        ];
+        hotkey-overlay.title = "Focus next window";
+      };
+      "Mod+Shift+Tab" = {
+        action = spawn [
+          "${cycleWindows}/bin/niri-cycle-windows"
+          "-1"
+        ];
+        hotkey-overlay.title = "Focus previous window";
+      };
 
       # vim-style focus, alongside the arrow keys
       "Mod+H".action.focus-column-left = [ ];
