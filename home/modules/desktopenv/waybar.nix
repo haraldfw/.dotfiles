@@ -6,14 +6,6 @@
       mainBar = {
         height = 30;
         spacing = 4;
-        modules-left = [
-          "hyprland/workspaces"
-          "hyprland/submap"
-          "custom/media"
-          "hyprland/window"
-        ];
-        modules-center = [
-        ];
         modules-right = [
           "idle_inhibitor"
           "pulseaudio"
@@ -24,24 +16,6 @@
           "battery"
           "clock"
         ];
-        "hyprland/workspaces" = {
-          format = "{icon}";
-          on-click = "activate";
-          persistent-workspaces = {
-            "1" = [ ];
-            "2" = [ ];
-            "3" = [ ];
-            "4" = [ ];
-            "5" = [ ];
-            "6" = [ ];
-          };
-          format-icons = {
-            active = "■";
-          };
-        };
-        "hyprland/submap" = {
-          format = "<span style=\"italic\">{}</span>";
-        };
         idle_inhibitor = {
           format = "{icon}";
           format-icons = {
