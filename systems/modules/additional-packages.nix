@@ -22,6 +22,8 @@
       lshw
       iputils
       lm_sensors
+      v4l-utils
+      _7zz
       linuxKernel.packages.linux_6_18.cpupower
     ];
 }

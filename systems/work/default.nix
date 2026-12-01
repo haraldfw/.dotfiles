@@ -32,6 +32,12 @@
     };
   };
 
+  # kanata exits if a device vanishes mid-read (e.g. unplugging a dock), so restart it
+  systemd.services.kanata-internal.serviceConfig = {
+    Restart = "on-failure";
+    RestartSec = 2;
+  };
+
   hardware.uinput.enable = true;
 
   # Let apps (e.g. Teams/Entra login) talk to the YubiKey over FIDO2
@@ -40,6 +46,14 @@
     layout = "us";
     variant = "altgr-intl";
   };
+
+  # Webcam tuning: backlight compensation keeps the face exposed against a lamp,
+  # saturation counters the washed-out look it causes. Applied whenever a camera
+  # capture node appears (v4l2-ctl just errors on nodes lacking a control).
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="video4linux", ENV{ID_V4L_CAPABILITIES}=="*:capture:*", \
+      RUN+="${pkgs.v4l-utils}/bin/v4l2-ctl -d $devnode --set-ctrl=saturation=70,backlight_compensation=2"
+  '';
 
   boot.loader.systemd-boot.enable = true;
 
