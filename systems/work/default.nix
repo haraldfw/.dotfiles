@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  username,
   ...
 }:
 {
@@ -31,6 +32,10 @@
       '';
     };
   };
+
+  # DDC/CI access (ddcutil) to the external monitor: loads i2c-dev and creates the i2c group
+  hardware.i2c.enable = true;
+  users.users.${username}.extraGroups = [ "i2c" ];
 
   # kanata exits if a device vanishes mid-read (e.g. unplugging a dock), so restart it
   systemd.services.kanata-internal.serviceConfig = {

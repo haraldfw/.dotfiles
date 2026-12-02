@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   spawn = args: { spawn = args; };
 
@@ -90,23 +95,42 @@ let
     text = ''
       priority=${pkgs.lib.escapeShellArg (builtins.toJSON monitorOrder)}
 
-      apply() {
-        local layout outs desired ws out idx i x
-
-        # Outputs in left-to-right order with their target x (cx/cy = current position).
-        layout=$(niri msg --json outputs | jq -c --argjson pri "$priority" '
+      # Outputs in left-to-right order with their target x (cx/cy = current position).
+      layout_json() {
+        niri msg --json outputs | jq -c --argjson pri "$priority" '
           [.[] | select(.logical != null)
             | ("\(.make) \(.model) \(.serial // "") \(.name)" | ascii_downcase) as $id
             | { name, cx: .logical.x, cy: .logical.y, w: .logical.width,
                 rank: ([$pri | to_entries[] | . as $e | select($id | contains($e.value | ascii_downcase)) | $e.key] | first // 1000) }]
           | sort_by(.rank, .name)
           | reduce .[] as $m ({x: 0, out: []}; .out += [$m + {x: .x}] | .x += $m.w)
-          | .out')
-        [ "$(jq 'length' <<<"$layout")" -gt 0 ] || return 0
+          | .out'
+      }
 
-        while read -r out x; do
-          niri msg output "$out" position set "$x" 0 || true
-        done < <(jq -r '.[] | select(.cx != .x or .cy != 0) | "\(.name) \(.x)"' <<<"$layout")
+      apply() {
+        local layout outs desired ws out idx i x mismatch tries=0
+
+        # Fix output positions. niri resolves overlaps by bumping the output being moved (and may
+        # shove others), so moving straight into an occupied slot fails. Park the misplaced outputs
+        # far off to the side first, then place them in their (disjoint) slots, left to right.
+        # Re-check afterwards in case niri shuffled something anyway.
+        while :; do
+          layout=$(layout_json)
+          [ "$(jq 'length' <<<"$layout")" -gt 0 ] || return 0
+          mismatch=$(jq -r '.[] | select(.cx != .x or .cy != 0) | "\(.name) \(.x)"' <<<"$layout")
+          [ -n "$mismatch" ] || break
+          tries=$((tries + 1))
+          [ "$tries" -le 3 ] || break
+
+          i=0
+          while read -r out x; do
+            niri msg output "$out" position set $((30000 + i * 10000)) 0 || true
+            i=$((i + 1))
+          done <<<"$mismatch"
+          while read -r out x; do
+            niri msg output "$out" position set "$x" 0 || true
+          done <<<"$mismatch"
+        done
 
         outs=$(jq -c 'map(.name)' <<<"$layout")
 
@@ -143,20 +167,100 @@ let
       }
 
       apply
-      # Re-apply on workspace/monitor changes. apply is idempotent, so its own moves settle quickly.
-      niri msg --json event-stream | while read -r line; do
-        case $line in
-          *WorkspacesChanged*)
-            while read -r -t 0.5 _; do :; done
-            apply
-            ;;
-        esac
+      # Re-apply on workspace changes. apply is idempotent, so its own moves settle quickly.
+      # Also re-apply every 10 s of quiet as a safety net: a monitor plugged in during sleep or
+      # while niri is starting may rearrange outputs without a WorkspacesChanged event.
+      niri msg --json event-stream | while :; do
+        if read -r -t 10 line; then
+          case $line in
+            *WorkspacesChanged*)
+              while read -r -t 0.5 _; do :; done
+              apply
+              ;;
+          esac
+        elif [ $? -gt 128 ]; then
+          apply
+        else
+          break
+        fi
       done
     '';
   };
 
   # Don't stack lockers if idle/sleep/keybind fire together.
   lock = "pidof hyprlock || ${pkgs.hyprlock}/bin/hyprlock";
+
+  # Idle blanking for a host whose external monitors reset their KVM/USB hub when the video
+  # signal drops (see idle.externalMonitorsDim). With any of those monitors connected: laptop
+  # panel backlight off + each connected monitor's brightness to 0 over DDC/CI, so the signal
+  # stays up. With none connected: plain DPMS off.
+  idleBlank =
+    models:
+    pkgs.writeShellApplication {
+      name = "niri-idle-blank";
+      runtimeInputs = [
+        pkgs.niri
+        pkgs.brightnessctl
+        pkgs.ddcutil
+        pkgs.gnugrep
+      ];
+      text = ''
+        models=(${lib.escapeShellArgs models})
+
+        # capture first: with pipefail, grep -q exiting early could SIGPIPE niri and fail the check
+        outputs=$(niri msg outputs)
+        present=()
+        for m in "''${models[@]}"; do
+          if grep -qF -- "$m" <<<"$outputs"; then present+=("$m"); fi
+        done
+
+        state_dir=''${XDG_RUNTIME_DIR:-/tmp}/niri-idle-blank
+        mkdir -p "$state_dir"
+
+        # Brightness AND contrast to 0: some panels (the Philips 346B1C) ignore brightness alone.
+        # The current values are saved first so waking restores them exactly.
+        blank() {
+          local m=$1 f vals b c
+          f="$state_dir/$m"
+          if [ ! -e "$f" ]; then
+            vals=$(ddcutil --model "$m" --brief getvcp 10 12 2>/dev/null || true)
+            b=$(awk '$2 == "10" { print $4 }' <<<"$vals")
+            c=$(awk '$2 == "12" { print $4 }' <<<"$vals")
+            # never save an already-blanked state (e.g. after an interrupted run)
+            if [ "''${b:-0}" -gt 0 ] && [ "''${c:-0}" -gt 0 ]; then echo "$b $c" >"$f"; fi
+          fi
+          ddcutil --model "$m" --noverify setvcp 10 0 12 0 || true
+        }
+
+        unblank() {
+          local m=$1 f b c
+          f="$state_dir/$m"
+          if [ -r "$f" ] && read -r b c <"$f"; then
+            ddcutil --model "$m" --noverify setvcp 10 "$b" 12 "$c" || true
+            rm -f "$f"
+          else
+            ddcutil --model "$m" --noverify setvcp 10 100 || true
+          fi
+        }
+
+        # monitors one after the other: parallel ddcutil calls fight over the I2C bus locks
+        case "$1" in
+          off)
+            if [ "''${#present[@]}" -gt 0 ]; then
+              brightnessctl set 0
+              for m in "''${present[@]}"; do blank "$m"; done
+            else
+              niri msg action power-off-monitors
+            fi
+            ;;
+          on)
+            niri msg action power-on-monitors
+            brightnessctl -r
+            for m in "''${present[@]}"; do unblank "$m"; done
+            ;;
+        esac
+      '';
+    };
 
   volume = delta: [
     "wpctl"
@@ -290,11 +394,29 @@ in
           "timeout"
           "300"
           "(${lock}) &"
-          "timeout"
-          "330"
-          "niri msg action power-off-monitors"
-          "resume"
-          "niri msg action power-on-monitors"
+        ]
+        # power-off-monitors drops the video signal, which makes a monitor with a built-in
+        # KVM/USB hub reset all its USB devices (keyboard dead for seconds on wake).
+        # Hosts with such monitors set idle.externalMonitorsDim to blank them over DDC instead.
+        ++ (
+          if config.idle.externalMonitorsDim != [ ] then
+            [
+              "timeout"
+              "330"
+              "${idleBlank config.idle.externalMonitorsDim}/bin/niri-idle-blank off"
+              "resume"
+              "${idleBlank config.idle.externalMonitorsDim}/bin/niri-idle-blank on"
+            ]
+          else
+            [
+              "timeout"
+              "330"
+              "niri msg action power-off-monitors"
+              "resume"
+              "niri msg action power-on-monitors"
+            ]
+        )
+        ++ [
           "before-sleep"
           lock
         ];
