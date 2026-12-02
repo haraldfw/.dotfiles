@@ -13,6 +13,7 @@
     ./modules/zsh
     ./modules/alacritty.nix
     ./modules/claude-code.nix
+    ./modules/git.nix
     ./modules/tmux.nix
     ./modules/librewolf.nix
     ./modules/obsidian

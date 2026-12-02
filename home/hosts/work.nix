@@ -9,6 +9,17 @@
     "P27h-20"
   ];
 
+  # Work address by default; the dotfiles repo is personal, so it uses the personal address.
+  programs.git = {
+    settings.user.email = "harald.wilhelmsen@sikt.no";
+    includes = [
+      {
+        condition = "gitdir:~/.dotfiles/";
+        contents.user.email = "haraldfw@gmail.com";
+      }
+    ];
+  };
+
   # Packages and programs that should only exist on the work laptop go here.
   home.packages = with pkgs; [
     teams-for-linux
