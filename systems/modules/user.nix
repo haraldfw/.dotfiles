@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   inputs,
   username,
@@ -16,8 +18,9 @@
         "networkmanager"
         "wheel"
         "uinput" # needed for kanata
-        "gamemode" # needed for gamemode
-      ];
+      ]
+      # the gamemode group only exists when gamemode is enabled (not on the work laptop)
+      ++ lib.optional config.programs.gamemode.enable "gamemode";
       shell = pkgs.zsh;
     };
   };

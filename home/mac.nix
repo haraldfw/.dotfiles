@@ -9,7 +9,6 @@
     ./modules/glide-browser/config.nix
     ./modules/keyboard-layout-mac
     ./modules/obsidian
-    # ./modules/librewolf
     ./modules/zsh
     ./modules/aerospace
     ./modules/kubernetes-mac

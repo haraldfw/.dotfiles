@@ -1,6 +1,6 @@
 { pkgs, ... }:
 {
-  imports = [ ../linux-common.nix ];
+  imports = [ ./linux-common.nix ];
 
   # Monitors with a built-in KVM/USB hub (Philips 346B1C, Lenovo P27h-20): blank them over DDC
   # when idle instead of powering them off, which makes the hub reset its USB devices

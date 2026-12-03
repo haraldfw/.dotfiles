@@ -13,7 +13,6 @@
     ../modules/niri.nix
     ../modules/nix-settings.nix
     ../modules/pipewire.nix
-    ../modules/steam.nix
     ../modules/user.nix
   ];
 

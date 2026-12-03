@@ -2,8 +2,6 @@
 {
   imports = [
     ./modules/desktopenv
-    ./modules/gaming
-    ./modules/gamedev
 
     ./modules/additional-packages.nix
     ./modules/development/additional-packages.nix
@@ -15,7 +13,6 @@
     ./modules/claude-code.nix
     ./modules/git.nix
     ./modules/tmux.nix
-    ./modules/librewolf.nix
     ./modules/obsidian
   ];
 

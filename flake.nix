@@ -192,7 +192,7 @@
           modules = [
             inputs.glide.homeModules.default
             inputs.niri.homeModules.niri
-            ./home/hosts/work.nix
+            ./home/work.nix
           ];
           extraSpecialArgs = {
             inherit inputs;
