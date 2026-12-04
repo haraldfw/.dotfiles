@@ -101,7 +101,10 @@ in
       pkgs.xdg-desktop-portal-gnome
       pkgs.xdg-desktop-portal-gtk
     ];
-    config.common.default = "*";
+    config.common = {
+      default = "*";
+      "org.freedesktop.impl.portal.FileChooser" = "gtk";
+    };
   };
 
   # System-wide dark preference, read by Electron apps (e.g. Teams) and browsers via the portal
