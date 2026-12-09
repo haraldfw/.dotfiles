@@ -305,7 +305,6 @@ in
         accel-profile = "flat";
         accel-speed = -0.3;
       };
-      focus-follows-mouse.enable = true;
     };
 
     # Keys are output names/descriptions.
