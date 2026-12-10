@@ -30,6 +30,8 @@
   home.packages = with pkgs; [
     teams-for-linux
     slack
-    thunderbird
+    (thunderbird.override {
+      extraPolicies.DontCheckDefaultClient = true;
+    })
   ];
 }
