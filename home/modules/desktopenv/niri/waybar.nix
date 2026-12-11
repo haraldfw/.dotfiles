@@ -72,7 +72,7 @@ in
     }
 
     #clock, #battery, #cpu, #memory, #disk, #temperature, #backlight, #network,
-    #pulseaudio, #wireplumber, #tray, #mode, #custom-media {
+    #pulseaudio, #wireplumber, #tray, #mode, #custom-media, #custom-notification {
       padding: 0 10px;
       color: #ffffff;
     }

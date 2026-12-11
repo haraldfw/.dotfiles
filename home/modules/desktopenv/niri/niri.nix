@@ -379,7 +379,7 @@ in
           "#101010"
         ];
       }
-      { argv = [ "${pkgs.dunst}/bin/dunst" ]; }
+      { argv = [ "${pkgs.swaynotificationcenter}/bin/swaync" ]; }
       { argv = [ "${workspaceLayout}/bin/niri-workspace-layout" ]; }
       {
         argv = [
@@ -495,6 +495,23 @@ in
       "Mod+WheelScrollUp" = {
         action.focus-column-left = [ ];
         cooldown-ms = 150;
+      };
+
+      "Mod+N" = {
+        action = spawn [
+          "swaync-client"
+          "-t"
+          "-sw"
+        ];
+        hotkey-overlay.title = "Toggle notification center";
+      };
+      "Mod+Shift+N" = {
+        action = spawn [
+          "swaync-client"
+          "-d"
+          "-sw"
+        ];
+        hotkey-overlay.title = "Toggle do-not-disturb";
       };
 
       "Mod+Shift+S".action.screenshot = [ ];

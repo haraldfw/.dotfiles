@@ -14,8 +14,24 @@
           "memory"
           "tray"
           "battery"
+          "custom/notification"
           "clock"
         ];
+        "custom/notification" = {
+          tooltip = false;
+          format = "{icon}";
+          format-icons = {
+            notification = "󱅫";
+            none = "󰂚";
+            dnd-notification = "󰂛";
+            dnd-none = "󰂛";
+          };
+          return-type = "json";
+          exec = "swaync-client -swb";
+          on-click = "swaync-client -t -sw";
+          on-click-right = "swaync-client -d -sw";
+          escape = true;
+        };
         idle_inhibitor = {
           format = "{icon}";
           format-icons = {

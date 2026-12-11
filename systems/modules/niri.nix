@@ -31,7 +31,7 @@
     xwayland-satellite # X11 apps; niri spawns it on demand when it's in PATH
 
     waybar
-    dunst
+    swaynotificationcenter
     rofi
     hyprlock
     swayidle
