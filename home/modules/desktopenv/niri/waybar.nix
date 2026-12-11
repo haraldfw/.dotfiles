@@ -34,7 +34,8 @@ in
   # Passing -s replaces waybar's default stylesheet, so the basics are repeated here.
   xdg.configFile."waybar/niri.css".text = ''
     * {
-      font-family: sans-serif;
+      /* Nerd Font supplies the icon glyphs used by the modules (volume, network, battery...) */
+      font-family: sans-serif, "FiraCode Nerd Font";
       font-size: 13px;
       border: none;
       border-radius: 0;
@@ -72,7 +73,8 @@ in
     }
 
     #clock, #battery, #cpu, #memory, #disk, #temperature, #backlight, #network,
-    #pulseaudio, #wireplumber, #tray, #mode, #custom-media, #custom-notification {
+    #pulseaudio, #wireplumber, #tray, #mode, #custom-media, #custom-notification,
+    #idle_inhibitor {
       padding: 0 10px;
       color: #ffffff;
     }
