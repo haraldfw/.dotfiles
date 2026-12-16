@@ -20,10 +20,14 @@
     ];
   };
 
-  # Thunderbird is only installed here, so it's the default mail client only on this machine.
   xdg.mimeApps.defaultApplications = {
     "x-scheme-handler/mailto" = [ "thunderbird.desktop" ];
     "message/rfc822" = [ "thunderbird.desktop" ];
+  };
+
+  programs.niri.settings.input.trackpoint = {
+    accel-profile = "flat";
+    accel-speed = 0.0;
   };
 
   # Packages and programs that should only exist on the work laptop go here.
