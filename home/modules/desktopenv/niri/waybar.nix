@@ -73,7 +73,7 @@ in
     }
 
     #clock, #battery, #cpu, #memory, #disk, #temperature, #backlight, #network,
-    #pulseaudio, #wireplumber, #tray, #mode, #custom-media, #custom-notification,
+    #pulseaudio, #wireplumber, #tray, #mode, #custom-media, #custom-notification, #custom-vpn,
     #idle_inhibitor {
       padding: 0 10px;
       color: #ffffff;
