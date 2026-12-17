@@ -78,5 +78,10 @@ in
       padding: 0 10px;
       color: #ffffff;
     }
+
+    /* VPN off */
+    #custom-vpn.inactive {
+      color: rgba(255, 255, 255, 0.5);
+    }
   '';
 }

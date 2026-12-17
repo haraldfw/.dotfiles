@@ -1,14 +1,14 @@
 { pkgs, ... }:
 let
-  # Prints waybar JSON while a NetworkManager VPN or WireGuard connection is active (eduVPN uses
-  # one of them); empty text hides the module otherwise.
+  # Prints waybar JSON for the VPN state: a shield with a lock while a NetworkManager VPN or
+  # WireGuard connection is active (eduVPN uses one of them), a crossed-out shield otherwise.
   vpnStatus = pkgs.writeShellScript "waybar-vpn-status" ''
     name=$(${pkgs.networkmanager}/bin/nmcli -t -f NAME,TYPE connection show --active \
       | ${pkgs.gawk}/bin/awk -F: '$2 == "wireguard" || $2 == "vpn" { print $1; exit }')
     if [ -n "$name" ]; then
       printf '{"text":"󰦝","tooltip":"VPN: %s","class":"active"}\n' "$name"
     else
-      printf '{"text":""}\n'
+      printf '{"text":"󰦞","tooltip":"VPN off","class":"inactive"}\n'
     fi
   '';
 in
