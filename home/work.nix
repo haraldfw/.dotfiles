@@ -30,6 +30,8 @@
     accel-speed = 0.0;
   };
 
+  waybar.vpnIndicator.enable = true;
+
   # Packages and programs that should only exist on the work laptop go here.
   home.packages = with pkgs; [
     teams-for-linux

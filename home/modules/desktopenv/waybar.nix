@@ -1,5 +1,12 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  cfg = config.waybar.vpnIndicator;
+
   # Prints waybar JSON for the VPN state: a shield with a lock while a NetworkManager VPN or
   # WireGuard connection is active (eduVPN uses one of them), a crossed-out shield otherwise.
   vpnStatus = pkgs.writeShellScript "waybar-vpn-status" ''
@@ -13,30 +20,29 @@ let
   '';
 in
 {
-  programs.waybar = {
+  options.waybar.vpnIndicator.enable = lib.mkEnableOption "a VPN state indicator (NetworkManager VPN/WireGuard, eduVPN) next to the network module";
+
+  config.programs.waybar = {
     enable = true;
     settings = {
       mainBar = {
         height = 30;
         spacing = 4;
-        modules-right = [
-          "idle_inhibitor"
-          "pulseaudio"
-          "network"
-          "custom/vpn"
-          "cpu"
-          "memory"
-          "tray"
-          "battery"
-          "custom/notification"
-          "clock"
-        ];
-        "custom/vpn" = {
-          exec = "${vpnStatus}";
-          return-type = "json";
-          interval = 5;
-          on-click = "eduvpn-gui";
-        };
+        modules-right =
+          [
+            "idle_inhibitor"
+            "pulseaudio"
+            "network"
+          ]
+          ++ lib.optional cfg.enable "custom/vpn"
+          ++ [
+            "cpu"
+            "memory"
+            "tray"
+            "battery"
+            "custom/notification"
+            "clock"
+          ];
         "custom/notification" = {
           tooltip = false;
           format = "{icon}";
@@ -121,6 +127,14 @@ in
             ];
           };
           on-click = "pavucontrol";
+        };
+      }
+      // lib.optionalAttrs cfg.enable {
+        "custom/vpn" = {
+          exec = "${vpnStatus}";
+          return-type = "json";
+          interval = 5;
+          on-click = "eduvpn-gui";
         };
       };
     };
